@@ -70,10 +70,10 @@
     "filename": "OnionHEN.elf",
     "url": "https://gjarunselvan.github.io/ps5-JB-custom-loader/payloads/OnionHEN.elf",
     "source": "https://github.com/aydencharles/onionHEN/releases",
-    "source_direct": "https://github.com/aydencharles/onionHEN/releases/download/v1.0.0-beta6/OnionHEN.elf",
-    "description": "# OnionHEN v1.0.0-beta6  OnionHEN is a homebrew enabler and Toolbox for jailbroken PS5 consoles, built on etaHEN. It prepares the system, adds a Toolb...",
-    "last_update": "2026-12-11",
-    "version": "v1.0.0-beta6",
-    "checksum": "59df71ea09c878cd881c64ab727c57894ae02f50ca1dab1652df52c8dde0c4b8"
+    "source_direct": "https://github.com/aydencharles/onionHEN/releases/download/v1.0.0-beta7/OnionHEN.elf",
+    "description": "# OnionHEN v1.0.0-beta7  OnionHEN is a homebrew enabler and Toolbox for jailbroken PS5 consoles, built on etaHEN. It prepares the system, adds a Toolb...",
+    "last_update": "2026-12-13",
+    "version": "v1.0.0-beta7",
+    "checksum": "7a3dcbaef129e78a1bac3a5b7044ba8ff1fcb03a1e762a00ef32ab5a638e993b"
   }
 ]
