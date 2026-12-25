@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'tracked_repos.txt'
+      - 'update_payloads.py'
   schedule:
     - cron: '0 */2 * * *' # Runs every 2 hours
   workflow_dispatch: # Allows you to trigger it manually from the Actions tab
@@ -23,6 +24,8 @@ jobs:
           python-version: '3.10'
 
       - name: Run Update Script
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python update_payloads.py
 
       - name: Commit and Push changes

@@ -1,162 +1,294 @@
-import json
-import urllib.request
 import hashlib
+import json
 import os
+import re
+import shutil
+import urllib.error
+import urllib.request
 import zipfile
+from urllib.parse import quote
+
+REPO_NAME = "PS5 JB Custom Loader"
+PAGES_BASE_URL = "https://gjarunselvan.github.io/ps5-JB-custom-loader/payloads"
+PAYLOADS_DIR = "payloads"
+PAYLOADS_JSON = "payloads.json"
+TRACKED_REPOS_FILE = "tracked_repos.txt"
+
+
+def slugify_id(text):
+    slug = re.sub(r"[^a-z0-9._-]+", "-", text.strip().lower()).strip("-._")
+    return slug or "payload"
+
 
 def get_sha256(filepath):
     sha256_hash = hashlib.sha256()
     with open(filepath, "rb") as f:
-        for byte_block in iter(lambda: f.read(4096), b""):
+        for byte_block in iter(lambda: f.read(65536), b""):
             sha256_hash.update(byte_block)
     return sha256_hash.hexdigest().lower()
 
+
+def build_headers(url):
+    headers = {"User-Agent": "ps5-JB-custom-loader-updater/1.0"}
+    token = os.environ.get("GITHUB_TOKEN")
+    if token and "api.github.com" in url:
+        headers["Authorization"] = f"Bearer {token}"
+        headers["Accept"] = "application/vnd.github+json"
+    return headers
+
+
+def fetch_json(url):
+    req = urllib.request.Request(url, headers=build_headers(url))
+    with urllib.request.urlopen(req, timeout=30) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def download_file(url, dest_path):
+    req = urllib.request.Request(url, headers=build_headers(url))
+    with urllib.request.urlopen(req, timeout=60) as response, open(dest_path, "wb") as out:
+        shutil.copyfileobj(response, out)
+
+
+def score_candidate(name):
+    lower = name.lower()
+    base = lower.rsplit("/", 1)[-1]
+
+    if not (base.endswith(".elf") or base.endswith(".bin") or base.endswith(".zip")):
+        return None
+
+    has_ps5 = "ps5" in base
+    has_ps4 = "ps4" in base
+    # Skip PS4-only builds
+    if has_ps4 and not has_ps5:
+        return None
+
+    score = 0
+    if has_ps5:
+        score += 100
+    if base.endswith(".elf"):
+        score += 30
+    elif base.endswith(".bin"):
+        score += 20
+    elif base.endswith(".zip"):
+        score += 10
+    return score
+
+
+def pick_best_asset(assets):
+    ranked = []
+    for asset in assets:
+        name = asset.get("name", "")
+        s = score_candidate(name)
+        if s is not None:
+            ranked.append((s, name.lower(), asset))
+    if not ranked:
+        return None
+    ranked.sort(key=lambda item: (-item[0], item[1]))
+    return ranked[0][2]
+
+
+def pick_best_zip_member(names):
+    ranked = []
+    for member in names:
+        if member.endswith("/"):
+            continue
+        base = member.rsplit("/", 1)[-1].lower()
+        if not (base.endswith(".elf") or base.endswith(".bin")):
+            continue
+        has_ps5 = "ps5" in base
+        has_ps4 = "ps4" in base
+        if has_ps4 and not has_ps5:
+            continue
+        score = (100 if has_ps5 else 0) + (30 if base.endswith(".elf") else 20)
+        ranked.append((score, base, member))
+    if not ranked:
+        return None
+    ranked.sort(key=lambda item: (-item[0], item[1]))
+    return ranked[0][2]
+
+
+def parse_tracked_url(raw_url):
+    cleaned = raw_url.strip().rstrip("/")
+    parts = cleaned.split("/")
+    if len(parts) < 5:
+        return None
+
+    host = parts[2].lower()
+    owner = parts[3]
+    repo = parts[4].removesuffix(".git")
+
+    if "github.com" in host:
+        return {
+            "owner": owner,
+            "repo": repo,
+            "api_url": f"https://api.github.com/repos/{owner}/{repo}/releases/latest",
+            "source_link": f"https://github.com/{owner}/{repo}/releases",
+        }
+    if "git.etawen.dev" in host:
+        return {
+            "owner": owner,
+            "repo": repo,
+            "api_url": f"https://git.etawen.dev/api/v1/repos/{owner}/{repo}/releases/latest",
+            "source_link": f"https://git.etawen.dev/{owner}/{repo}/releases",
+        }
+    return None
+
+
+def load_existing_payloads():
+    if not os.path.exists(PAYLOADS_JSON):
+        return []
+    with open(PAYLOADS_JSON, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    if isinstance(data, dict):
+        return data.get("payloads", [])
+    if isinstance(data, list):
+        return data
+    return []
+
+
+def clean_description(body, repo):
+    if not body:
+        return f"{repo} payload"
+    text = re.sub(r"\s+", " ", body).strip()
+    if len(text) > 180:
+        return text[:177].rstrip() + "..."
+    return text or f"{repo} payload"
+
+
 def main():
-    if not os.path.exists('payloads'):
-        os.makedirs('payloads')
+    os.makedirs(PAYLOADS_DIR, exist_ok=True)
 
-    # Read existing payloads to avoid re-downloading things we already have
-    payloads = []
-    if os.path.exists('payloads.json'):
-        with open('payloads.json', 'r') as f:
-            payloads = json.load(f)
+    existing_payloads = load_existing_payloads()
+    existing_by_id = {}
+    for p in existing_payloads:
+        key = p.get("id") or slugify_id(p.get("name", ""))
+        existing_by_id[key] = p
 
-    # Convert to dictionary for easy lookups by repo name
-    existing_dict = {p['name']: p for p in payloads}
-    new_payloads_list = []
-    
-    # Read the master list of tracked repos
-    if not os.path.exists('tracked_repos.txt'):
-        print("tracked_repos.txt not found. Nothing to do.")
+    if not os.path.exists(TRACKED_REPOS_FILE):
+        print(f"{TRACKED_REPOS_FILE} not found. Nothing to do.")
         return
 
-    with open('tracked_repos.txt', 'r') as f:
-        urls = [line.strip() for line in f if line.strip()]
+    with open(TRACKED_REPOS_FILE, "r", encoding="utf-8") as f:
+        urls = [
+            line.strip()
+            for line in f
+            if line.strip() and not line.strip().startswith("#")
+        ]
 
-    changed = False
+    new_payloads_list = []
 
     for source_url in urls:
         print(f"Checking tracked URL: {source_url}")
-        
-        if 'github.com' in source_url:
-            parts = source_url.rstrip('/').split('/')
-            owner, repo = parts[3], parts[4]
-            api_url = f"https://api.github.com/repos/{owner}/{repo}/releases/latest"
-            source_link = f"https://github.com/{owner}/{repo}/releases"
-        elif 'git.etawen.dev' in source_url:
-            parts = source_url.rstrip('/').split('/')
-            owner, repo = parts[3], parts[4]
-            api_url = f"https://git.etawen.dev/api/v1/repos/{owner}/{repo}/releases/latest"
-            source_link = f"https://git.etawen.dev/{owner}/{repo}/releases"
-        else:
+        info = parse_tracked_url(source_url)
+        if not info:
             print(f"Unknown source format: {source_url}")
             continue
 
-        # Fetch latest release data
-        req = urllib.request.Request(api_url, headers={'User-Agent': 'Mozilla/5.0'})
+        owner = info["owner"]
+        repo = info["repo"]
+        payload_id = slugify_id(repo)
+        api_url = info["api_url"]
+        source_link = info["source_link"]
+
         try:
-            with urllib.request.urlopen(req) as response:
-                release_data = json.loads(response.read().decode())
+            release_data = fetch_json(api_url)
         except Exception as e:
-            print(f"Failed to fetch {api_url}: {e}")
-            # If it fails, keep the old data if it exists
-            if repo in existing_dict:
-                new_payloads_list.append(existing_dict[repo])
+            print(f"[{repo}] Failed to fetch {api_url}: {e}")
+            if payload_id in existing_by_id:
+                new_payloads_list.append(existing_by_id[payload_id])
             continue
 
-        latest_version = release_data.get('tag_name') or release_data.get('name')
-        
-        # Check if we already have this payload and if it's up to date
-        if repo in existing_dict and existing_dict[repo].get('version') == latest_version:
-            print(f"[{repo}] Already up to date ({latest_version}).")
-            new_payloads_list.append(existing_dict[repo])
-            continue
+        latest_version = (release_data.get("tag_name") or release_data.get("name") or "").strip()
+        existing = existing_by_id.get(payload_id)
 
-        print(f"[{repo}] New version found or newly added payload: {latest_version}")
-        
-        # Find asset
-        target_asset = None
-        for asset in release_data.get('assets', []):
-            if asset['name'].endswith('.elf') or asset['name'].endswith('.zip'):
-                target_asset = asset
-                break
-                
+        if existing and existing.get("version") == latest_version:
+            existing_file = os.path.join(PAYLOADS_DIR, existing.get("filename", ""))
+            if os.path.isfile(existing_file) and existing.get("checksum"):
+                print(f"[{repo}] Already up to date ({latest_version}).")
+                new_payloads_list.append(existing)
+                continue
+
+        print(f"[{repo}] New version found or missing file: {latest_version}")
+        target_asset = pick_best_asset(release_data.get("assets", []))
         if not target_asset:
-            print(f"[{repo}] No suitable .elf or .zip asset found.")
-            if repo in existing_dict:
-                new_payloads_list.append(existing_dict[repo])
+            print(f"[{repo}] No suitable PS5 .elf/.bin/.zip asset found.")
+            if existing:
+                new_payloads_list.append(existing)
             continue
 
-        download_url = target_asset['browser_download_url']
-        filename = target_asset['name']
-        temp_path = os.path.join('payloads', filename)
-        
-        print(f"Downloading {filename}...")
-        urllib.request.urlretrieve(download_url, temp_path)
-        
+        download_url = target_asset["browser_download_url"]
+        asset_name = target_asset["name"]
+        temp_path = os.path.join(PAYLOADS_DIR, asset_name)
+
+        try:
+            print(f"[{repo}] Downloading {asset_name}...")
+            download_file(download_url, temp_path)
+        except Exception as e:
+            print(f"[{repo}] Download failed: {e}")
+            if os.path.exists(temp_path):
+                os.remove(temp_path)
+            if existing:
+                new_payloads_list.append(existing)
+            continue
+
+        final_filename = ""
         checksum = ""
-        final_elf_name = ""
-        extract_file = None
-        
-        # If it's a zip we extract the ELF
-        if filename.endswith('.zip'):
-            with zipfile.ZipFile(temp_path, 'r') as zip_ref:
-                elf_name = None
-                for name in zip_ref.namelist():
-                    if name.endswith('.elf'):
-                        elf_name = name
-                        break
-                if elf_name:
-                    zip_ref.extract(elf_name, 'payloads')
-                    extracted_path = os.path.join('payloads', elf_name)
-                    checksum = get_sha256(extracted_path)
-                    final_elf_name = elf_name.split('/')[-1]
-                    extract_file = final_elf_name
-            os.remove(temp_path)
+
+        if asset_name.lower().endswith(".zip"):
+            try:
+                with zipfile.ZipFile(temp_path, "r") as zip_ref:
+                    member = pick_best_zip_member(zip_ref.namelist())
+                    if member:
+                        final_filename = member.rsplit("/", 1)[-1]
+                        out_path = os.path.join(PAYLOADS_DIR, final_filename)
+                        with zip_ref.open(member) as src, open(out_path, "wb") as dst:
+                            shutil.copyfileobj(src, dst)
+                        checksum = get_sha256(out_path)
+            except Exception as e:
+                print(f"[{repo}] Failed to extract {asset_name}: {e}")
+            finally:
+                if os.path.exists(temp_path):
+                    os.remove(temp_path)
         else:
+            final_filename = asset_name
             checksum = get_sha256(temp_path)
-            final_elf_name = filename
-            
-        if not checksum:
-            print(f"[{repo}] Failed to compute checksum.")
-            if repo in existing_dict:
-                new_payloads_list.append(existing_dict[repo])
+
+        if not checksum or not final_filename:
+            print(f"[{repo}] Failed to prepare payload binary.")
+            if existing:
+                new_payloads_list.append(existing)
             continue
 
-        # Create or update payload entry
-        description = release_data.get('body', '')
-        if not description:
-            description = f"{repo} payload"
-        # truncate description if too long
-        description = description[:150].replace('\r', '').replace('\n', ' ') + ('...' if len(description) > 150 else '')
+        published_at = release_data.get("published_at") or ""
+        last_update = published_at.split("T")[0] if published_at else ""
 
-        p = {
+        entry = {
+            "id": payload_id,
             "name": repo,
-            "filename": final_elf_name,
-            "url": f"https://gjarunselvan.github.io/ps5-JB-custom-loader/payloads/{final_elf_name}",
+            "filename": final_filename,
+            "url": f"{PAGES_BASE_URL}/{quote(final_filename)}",
             "source": source_link,
-            "source_direct": download_url,
-            "description": description,
-            "last_update": release_data['published_at'].split('T')[0],
+            "description": clean_description(release_data.get("body", ""), repo),
             "version": latest_version,
-            "checksum": checksum
+            "checksum": checksum,
+            "author": owner,
         }
-        if extract_file:
-            p['extract_file'] = extract_file
+        if last_update:
+            entry["last_update"] = last_update
 
-        new_payloads_list.append(p)
-        changed = True
+        new_payloads_list.append(entry)
 
-    # Check if payloads were completely removed from tracked_repos.txt
-    if len(new_payloads_list) != len(payloads):
-        changed = True
+    output = {
+        "name": REPO_NAME,
+        "payloads": new_payloads_list,
+    }
 
-    if changed:
-        with open('payloads.json', 'w') as f:
-            json.dump(new_payloads_list, f, indent=2)
-        print("payloads.json updated successfully.")
-    else:
-        print("No updates needed.")
+    with open(PAYLOADS_JSON, "w", encoding="utf-8") as f:
+        json.dump(output, f, indent=2)
+        f.write("\n")
 
-if __name__ == '__main__':
+    print(f"Wrote {len(new_payloads_list)} payload(s) to {PAYLOADS_JSON}.")
+
+
+if __name__ == "__main__":
     main()

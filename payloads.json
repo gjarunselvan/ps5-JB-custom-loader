@@ -1,1 +1,65 @@
-[]
+{
+  "name": "PS5 JB Custom Loader",
+  "payloads": [
+    {
+      "id": "elnino-autoloader",
+      "name": "elnino-autoloader",
+      "filename": "eymenhuda-elninoautoloader.elf",
+      "url": "https://gjarunselvan.github.io/ps5-JB-custom-loader/payloads/eymenhuda-elninoautoloader.elf",
+      "source": "https://github.com/eymenhuda/elnino-autoloader/releases",
+      "description": "Offline ElNino WebKit autoloader installer for **PS5 firmware 14.00 - 14.42**, with a much faster jailbreak chain and a quicker handoff to the autoloader / Payload Manager. ## S...",
+      "version": "elnino-v1.0.5",
+      "checksum": "ca7972621073ebc7569fea6cac3ca80cbaf5c851fe194d1da7944e85bd708a80",
+      "author": "eymenhuda",
+      "last_update": "2026-12-25"
+    },
+    {
+      "id": "nanodns",
+      "name": "nanoDNS",
+      "filename": "nanodns.elf",
+      "url": "https://gjarunselvan.github.io/ps5-JB-custom-loader/payloads/nanodns.elf",
+      "source": "https://github.com/drakmor/nanoDNS/releases",
+      "description": "FW PS5 1.00-14.42, PS4 1.00-14.04",
+      "version": "0.4a",
+      "checksum": "9accb9763d126fd012eb75d870791d6ed104036424d63cefd7bbc37713b1f464",
+      "author": "drakmor",
+      "last_update": "2026-12-24"
+    },
+    {
+      "id": "kstuff-ng-fastrace",
+      "name": "kstuff-ng-fastrace",
+      "filename": "kstuff-ng-fastrace.elf",
+      "url": "https://gjarunselvan.github.io/ps5-JB-custom-loader/payloads/kstuff-ng-fastrace.elf",
+      "source": "https://github.com/eymenhuda/kstuff-ng-fastrace/releases",
+      "description": "kstuff-ng-fastrace 1.0 - fork of Fenix46/kstuff-ng-14.23 with faster no-TF FPKG patch installation. Tested and working on PS5 firmware 14.00 - 14.42 (FPKG patch installation, PS...",
+      "version": "kstuff-ng-fastrace-v1.0",
+      "checksum": "20fcc7518c2d883bc7834f3707f68449fe4197d9f1f291d777c03ce25a9ffbc6",
+      "author": "eymenhuda",
+      "last_update": "2026-12-25"
+    },
+    {
+      "id": "shadowmountplus",
+      "name": "ShadowMountPlus",
+      "filename": "shadowmountplus.elf",
+      "url": "https://gjarunselvan.github.io/ps5-JB-custom-loader/payloads/shadowmountplus.elf",
+      "source": "https://github.com/drakmor/ShadowMountPlus/releases",
+      "description": "- Testkit/Devkit detection **Full Changelog**: https://github.com/drakmor/ShadowMountPlus/compare/1.7beta13a...1.17beta13b",
+      "version": "1.17beta13b",
+      "checksum": "ae28a25402ffa3d11edf0de835aab052d2514ac7b1a4b0a50c38ddb853b5986e",
+      "author": "drakmor",
+      "last_update": "2026-12-23"
+    },
+    {
+      "id": "nexhen",
+      "name": "nexHEN",
+      "filename": "nexHEN-PS5.elf",
+      "url": "https://gjarunselvan.github.io/ps5-JB-custom-loader/payloads/nexHEN-PS5.elf",
+      "source": "https://github.com/ItsJokerZz/nexHEN/releases",
+      "description": "## \ud83c\udf84 Merry Christmas! \ud83c\udf84 This release adds game patches next to cheats, with patch downloads and support for existing GoldHEN, ps-patch-system and PS-Game-Patch files. You can no...",
+      "version": "v1.50",
+      "checksum": "90696a2dbda2ba57f0bdc970d88da053cec2b0da5e3f30972ebf9c6ad87caf04",
+      "author": "ItsJokerZz",
+      "last_update": "2026-12-25"
+    }
+  ]
+}
