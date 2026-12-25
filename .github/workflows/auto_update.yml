@@ -6,7 +6,7 @@ on:
       - 'tracked_repos.txt'
       - 'update_payloads.py'
   schedule:
-    - cron: '0 */2 * * *' # Runs every 2 hours
+    - cron: '*/30 * * * *' # Runs every 30 minutes
   workflow_dispatch: # Allows you to trigger it manually from the Actions tab
 
 jobs:
