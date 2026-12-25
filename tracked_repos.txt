@@ -1,7 +1,5 @@
-https://github.com/phantomptr/ps5upload
-https://git.etawen.dev/soniciso/elf-arsenal
-https://github.com/Phoenixx1202/Spectrum-Library
-https://github.com/pegasus-ps5/pegasus-dl
-https://github.com/juma-sayeh/PS5-Game-Compressor
-https://github.com/notmaj0r/CheatRunner
-https://github.com/aydencharles/onionHEN
+https://github.com/eymenhuda/elnino-autoloader.git
+https://github.com/drakmor/nanoDNS.git
+https://github.com/eymenhuda/kstuff-ng-fastrace.git
+https://github.com/drakmor/ShadowMountPlus.git
+https://github.com/ItsJokerZz/nexHEN.git
