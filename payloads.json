@@ -60,6 +60,18 @@
       "checksum": "90696a2dbda2ba57f0bdc970d88da053cec2b0da5e3f30972ebf9c6ad87caf04",
       "author": "ItsJokerZz",
       "last_update": "2026-12-25"
+    },
+    {
+      "id": "kstuff-ng-14.xx",
+      "name": "kstuff-ng-14.xx",
+      "filename": "kstuff.elf",
+      "url": "https://gjarunselvan.github.io/ps5-JB-custom-loader/payloads/kstuff.elf",
+      "source": "https://github.com/Fenix46/kstuff-ng-14.xx/releases",
+      "description": "# ElKerninoStuff 0.1.4 Faster 14.xx alias-L2 FPKG patch installation from PR #17 by @eymenhuda. ## Highlights - **Event-driven alias-L2 race spin**: the four alias-L2 races no l...",
+      "version": "v0.1.4",
+      "checksum": "f8bcdcb34d06631cdc307df6a4b5aab83c09bb1fc6eb839470f4ddfbea02f4d9",
+      "author": "Fenix46",
+      "last_update": "2026-12-25"
     }
   ]
 }
