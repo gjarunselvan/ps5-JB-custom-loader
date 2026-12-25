@@ -3,3 +3,4 @@ https://github.com/drakmor/nanoDNS.git
 https://github.com/eymenhuda/kstuff-ng-fastrace.git
 https://github.com/drakmor/ShadowMountPlus.git
 https://github.com/ItsJokerZz/nexHEN.git
+https://github.com/Fenix46/kstuff-ng-14.xx.git
