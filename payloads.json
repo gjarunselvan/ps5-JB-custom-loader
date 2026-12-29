@@ -67,11 +67,11 @@
       "filename": "kstuff.elf",
       "url": "https://gjarunselvan.github.io/ps5-JB-custom-loader/payloads/kstuff.elf",
       "source": "https://github.com/Fenix46/kstuff-ng-14.xx/releases",
-      "description": "## ElKerninoStuff 0.1.7 ### Highlights - **PS4 DLC / add-on RIF fix** \u2014 ShellCore now forces the RifMgr result-mapping path via a cross-firmware signature scan (unique 9-byte si...",
-      "version": "v0.1.7",
-      "checksum": "f5d7b79fa77aea4f26bdd1396c2c3013f3316b9737ade499bba3ec4a121429da",
+      "description": "## ElKerninoStuff 0.1.8 ### Highlights - **14.00 RifMgr fix** \u2014 the ShellCore RifMgr ioctl result scanner now matches both the 12-byte 14.00 retail tail (`cmp eax, 0x817b1220`)...",
+      "version": "v0.1.8",
+      "checksum": "01d2ae7ef4a1b4249bb17ac0ae6a6339cd2733dcc59860184d3a61b0f771a0ee",
       "author": "Fenix46",
-      "last_update": "2026-12-28"
+      "last_update": "2026-12-29"
     },
     {
       "id": "ps5debug-ng",
