@@ -7,11 +7,11 @@
       "filename": "eymenhuda-elninoautoloader.elf",
       "url": "https://gjarunselvan.github.io/ps5-JB-custom-loader/payloads/eymenhuda-elninoautoloader.elf",
       "source": "https://github.com/eymenhuda/elnino-autoloader/releases",
-      "description": "Offline ElNino WebKit autoloader installer for PS5 firmware 14.00-14.42. Changes in v1.0.7: - Synced the embedded ElNino page with the latest fork optimizations: parallel ordere...",
-      "version": "elnino-v1.0.7",
-      "checksum": "43b17b3bb177713469310ce7c7891b03273a78bf4c33eb5971d2440b1b028e81",
+      "description": "Offline ElNino WebKit autoloader installer for PS5 firmware 14.00-14.42. ### Added * Third-party notice and credit for **Galberik** by **Andrew-dll** (MIT License) covering the...",
+      "version": "elnino-v1.0.8",
+      "checksum": "040af33f27016ddb3806b93dc70aaa7d64ff3d4b1d8e77122a06902c3e5ff157",
       "author": "eymenhuda",
-      "last_update": "2026-12-27"
+      "last_update": "2026-12-31"
     },
     {
       "id": "nanodns",
