@@ -67,11 +67,11 @@
       "filename": "kstuff.elf",
       "url": "https://gjarunselvan.github.io/ps5-JB-custom-loader/payloads/kstuff.elf",
       "source": "https://github.com/Fenix46/kstuff-ng-14.xx/releases",
-      "description": "## ElKerninoStuff 0.1.9 ### Highlights - **Unhandled kernel #GP forwarding** \u2014 an unhandled kernel-mode #GP is now logged as `unhandled kernel #GP rip=... errc=... rsp=...` and...",
-      "version": "v0.1.9",
-      "checksum": "c5bcd8141fb73ff896644a597ef502380f4c5a3631ca7032f7b27b13a111117b",
+      "description": "## ElKerninoStuff 0.2.0 ### Highlights - **Native encrypted FPKG mount** \u2014 A53 key hook routes package keys through the stock AES-XTS/CMAC path without converting or repacking t...",
+      "version": "v0.2.0",
+      "checksum": "07805360bf759b0761520ba1f90ba7e32347a8776b5739edc49318e1af162e68",
       "author": "Fenix46",
-      "last_update": "2026-12-30"
+      "last_update": "2026-12-31"
     },
     {
       "id": "ps5debug-ng",
