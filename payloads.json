@@ -55,11 +55,11 @@
       "filename": "nexHEN-PS5.elf",
       "url": "https://gjarunselvan.github.io/ps5-JB-custom-loader/payloads/nexHEN-PS5.elf",
       "source": "https://github.com/ItsJokerZz/nexHEN/releases",
-      "description": "## \ud83c\udf84 Merry Christmas! \ud83c\udf84 This release adds game patches next to cheats, with patch downloads and support for existing GoldHEN, ps-patch-system and PS-Game-Patch files. You can no...",
-      "version": "v1.50",
-      "checksum": "90696a2dbda2ba57f0bdc970d88da053cec2b0da5e3f30972ebf9c6ad87caf04",
+      "description": "## \ud83c\udf86 Happy New Year! \ud83c\udf86 **Both consoles** - Plugins no longer crash games that take a long time to load - Cheats for Unity game libraries work - The clock can be set again after...",
+      "version": "v2.00",
+      "checksum": "68c074a08ac87c850c8e875e790798c7efc0d2e5a5e39e26e298f558e4e0aa8e",
       "author": "ItsJokerZz",
-      "last_update": "2026-12-25"
+      "last_update": "2027-01-02"
     },
     {
       "id": "kstuff-ng-14.xx",
